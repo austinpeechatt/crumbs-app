@@ -58,10 +58,17 @@ Your data is kept when you reinstall over an expired build. Just plug in and pre
 
 ## Quick start
 
+With Xcode installed, open Terminal and run:
+
 ```bash
 git clone https://github.com/austinpeechatt/crumbs-app.git
 cd crumbs-app
+bash setup.sh
 ```
+
+`setup.sh` checks your Mac, installs XcodeGen if needed (needs [Homebrew](https://brew.sh)), turns your name into a unique app ID, finds your Apple team if Xcode already knows it, offers the subway lines and a Google key (both optional), then opens the project in Xcode. Plug in your iPhone and press **Run**. It's safe to run again any time, for example after you pick your team in Xcode.
+
+### Or do it by hand
 
 1. **Set your ID.** Open `app/Config/Crumbs.xcconfig` and change `CRUMBS_BUNDLE_ID` to something only you use, like `com.yourname.crumbs`. If you know your Apple team ID, put it in `DEVELOPMENT_TEAM` (you can also pick the team in Xcode in step 4).
 2. **Optional: subway lines.** `bash tools/get_subway.sh` downloads the MTA's free subway data and builds the map overlay. Skip it and the map just has no lines.
@@ -182,6 +189,7 @@ app/
   CrumbsShare/             the share-sheet extension (Google Maps, Apple Maps, TikTok, Instagram)
   Shared/                  code both use: City.swift, models, lookups, reel import, theme
   CrumbsTests/             unit tests (plus opt-in live tests)
+setup.sh                   one-command setup: your ID, team, extras, opens Xcode
 tools/
   get_subway.sh            builds the subway overlay from MTA data
   build_subway.py          GTFS → subway.json

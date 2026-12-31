@@ -20,6 +20,10 @@ Crumbs is a native iPhone app (SwiftUI, iOS 26, no third-party dependencies) for
 - `app/Shared/ReelImport.swift`: reel caption parsing and matching. `ImportParser.swift`: screenshot/Takeout import.
 - `app/Crumbs/Screens/WhatsNew.swift`: per-build "What's new" lines. Bump `CURRENT_PROJECT_VERSION` in `project.yml` and add lines when shipping a build.
 
+## First-time setup
+
+`bash setup.sh` does the "make this mine" basics: asks a name and writes `CRUMBS_BUNDLE_ID`, finds the Apple team from the keychain or a team picked in Xcode and writes `DEVELOPMENT_TEAM`, optionally runs `tools/get_subway.sh` and saves a Google key to `Secrets.xcconfig` (hidden input), then runs XcodeGen and opens Xcode. Flags: `--id`, `--team`, `--subway/--no-subway`, `--no-key`, `--no-open`, `--yes`. Prefer running it over hand-editing when a person is setting up for the first time.
+
 ## Build and test
 
 ```bash
