@@ -112,6 +112,10 @@ struct RecoveryView: View {
     private func finish(with file: BackupFile) {
         // Combine: keeps anything that did load, adds everything from the backup.
         let r = store.merge(file.places)
+        guard r.saved else {
+            status = "Couldn't save the restored spots on this phone. Nothing changed. Try again."
+            return
+        }
         model.present(nil)
         model.show("Restored: \(r.added) spots added from your backup")
     }

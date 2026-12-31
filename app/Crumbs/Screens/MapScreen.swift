@@ -36,6 +36,7 @@ struct MapScreen: View {
     @State private var filter = PlaceFilter()
     @Environment(\.colorScheme) private var scheme
     @Environment(LocationManager.self) private var location
+    @Environment(Backup.self) private var backup
     @State private var centeredOnUser = false
     @State private var selection: UUID?
     @AppStorage("map.subway") private var showSubway = true
@@ -43,6 +44,18 @@ struct MapScreen: View {
     /// The light "paper" map even when the phone is in dark mode (default on).
     @AppStorage("map.alwaysLight") private var alwaysLight = true
     @Namespace private var mapScope
+
+    /// Nil = backups are fine. Otherwise the one line the map shows (tap → Settings).
+    private var backupProblem: String? {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-CrumbsBackupWarning") { return "Not backed up. Tap to pick an iCloud folder." }
+        #endif
+        guard backup.enabled, !store.places.isEmpty else { return nil }
+        if !backup.isOn { return "Not backed up. Tap to pick an iCloud folder." }
+        if backup.lastError != nil { return "Backup isn't working. Tap to fix." }
+        if backup.heldShrink != nil { return "Backup paused. Tap to check." }
+        return nil
+    }
 
     private var mapScheme: ColorScheme { alwaysLight ? .light : scheme }
 
@@ -101,6 +114,9 @@ struct MapScreen: View {
                 MapFilterBar(filter: $filter, total: store.places.count, showing: visible.count) {
                     model.present(.settings)
                 }
+                if let problem = backupProblem {
+                    BackupWarning(message: problem) { model.present(.settings) }
+                }
                 if store.places.isEmpty {
                     EmptyMapCard { model.add() }
                         .padding(.top, 40)
@@ -114,10 +130,11 @@ struct MapScreen: View {
             .padding(.horizontal, 12)
             .padding(.top, 4)
         }
-        // Map buttons live bottom-right, clear of the filter bar and the gear.
+        // Bottom-right: compass, All / Been / Want, then the location arrow (build 6).
         .overlay(alignment: .bottomTrailing) {
-            VStack(spacing: 10) {
+            VStack(alignment: .trailing, spacing: 10) {
                 MapCompass(scope: mapScope)
+                StatusChips(filter: $filter)
                 MapUserLocationButton(scope: mapScope)
                     .buttonBorderShape(.circle)
             }
@@ -128,6 +145,7 @@ struct MapScreen: View {
     }
 }
 
+/// Top of the map: Settings on the left, Filters on the right (build 6).
 struct MapFilterBar: View {
     @Binding var filter: PlaceFilter
     var total: Int
@@ -136,18 +154,6 @@ struct MapFilterBar: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 2) {
-                Chip(label: "All", selected: filter.status == .all, tint: Theme.midnightRaised) { filter.status = .all }
-                Chip(label: "Been", systemImage: "checkmark", selected: filter.status == .been) { filter.status = .been }
-                Chip(label: "Want", systemImage: "bookmark.fill", selected: filter.status == .want, tint: Theme.midnightRaised) { filter.status = .want }
-            }
-            .padding(3)
-            .glassEffect(.regular, in: .capsule)
-
-            FilterMenu(filter: $filter)
-
-            Spacer(minLength: 0)
-
             Button(action: onSettings) {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 16, weight: .semibold))
@@ -156,7 +162,64 @@ struct MapFilterBar: View {
             }
             .glassEffect(.regular.interactive(), in: .circle)
             .accessibilityLabel("Settings")
+
+            Spacer(minLength: 0)
+
+            FilterMenu(filter: $filter)
         }
+    }
+}
+
+/// All / Been / Want, stacked top to bottom on the right edge, above the location arrow (build 8).
+struct StatusChips: View {
+    @Binding var filter: PlaceFilter
+
+    var body: some View {
+        VStack(spacing: 2) {
+            chip("All", nil, .all, Theme.midnightRaised)
+            chip("Been", "checkmark", .been, Theme.tomato)
+            chip("Want", "bookmark.fill", .want, Theme.midnightRaised)
+        }
+        .padding(3)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+    }
+
+    private func chip(_ label: String, _ symbol: String?, _ value: PlaceFilter.StatusFilter, _ tint: Color) -> some View {
+        let on = filter.status == value
+        return Button { filter.status = value } label: {
+            VStack(spacing: 2) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 13, weight: .bold)) }
+                Text(label).font(.caption.weight(.semibold))
+            }
+            .frame(width: 50, height: 44)
+            .foregroundStyle(on ? .white : .primary)
+            .background(RoundedRectangle(cornerRadius: 21, style: .continuous).fill(on ? tint : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Shown on the map while your list isn't safely in iCloud: no folder, failing, or paused.
+struct BackupWarning: View {
+    var message: String
+    var onFix: () -> Void
+
+    var body: some View {
+        Button(action: onFix) {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(Theme.tomato)
+                Text(message)
+                    .font(.footnote.weight(.semibold)).foregroundStyle(.primary)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 9)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .accessibilityHint("Opens Settings")
     }
 }
 

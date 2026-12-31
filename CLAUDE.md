@@ -15,7 +15,7 @@ Crumbs is a native iPhone app (SwiftUI, iOS 26, no third-party dependencies) for
 - `app/Shared/City.swift`: everything city-specific (map region, "is this in the city" check, neighborhood and borough words, handle suffixes, transit toggle). Change the city here. Also update `Fixtures.swift` sample spots, `tools/shots.sh` simulator location, and the NYC examples in tests if they fail.
 - `app/Shared/Theme.swift`: colors. `AccentColor.colorset`: system tint.
 - `app/Crumbs/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`: the icon (1024×1024, no alpha). Source drawing: `brand/icon-final.html`.
-- `app/Crumbs/Screens/`: one file per screen. `Store/`: data (`PlaceStore`), iCloud backup, Notes. `Services/`: Google Places, location, search, subway loader.
+- `app/Crumbs/Screens/`: one file per screen. `Store/`: data (`PlaceStore`), iCloud backup, Notes. `Services/`: Google Places, location, search, nearby spots (`Nearby.swift`, Apple Maps, no key), subway loader.
 - `app/CrumbsShare/`: share extension (Google/Apple Maps links, TikTok/Instagram reels). It never writes `places.json`; it drops files in the App Group `inbox/` and the app picks them up.
 - `app/Shared/ReelImport.swift`: reel caption parsing and matching. `ImportParser.swift`: screenshot/Takeout import.
 - `app/Crumbs/Screens/WhatsNew.swift`: per-build "What's new" lines. Bump `CURRENT_PROJECT_VERSION` in `project.yml` and add lines when shipping a build.
@@ -40,4 +40,4 @@ xcodebuild test -project Crumbs.xcodeproj -scheme Crumbs -destination "platform=
 
 ## Data safety
 
-`places.json` in the App Group is the user's whole list. Saves are atomic; unreadable data puts the store in read-only mode and shows a Recovery screen. Restores keep a local copy first. Don't weaken any of that, and never write a migration that drops fields it doesn't understand.
+`places.json` in the App Group is the user's whole list. Saves are atomic; unreadable data puts the store in read-only mode and shows a Recovery screen. Restores keep a local copy first. Don't weaken any of that, and never write a migration that drops fields it doesn't understand. Category raw values in `Models.swift` are saved in people's files: never rename one or reuse an old one ("bar" and "bakery" are legacy names that load as cocktail bar and dessert).

@@ -134,10 +134,10 @@ final class SurpriseTests: XCTestCase {
     }
 
     func testFallsBackToWiderRingAndFiltersCategory() {
-        let bar = place("Bar", 40.7580, -73.9855, .bar)
+        let bar = place("Bar", 40.7580, -73.9855, .cocktailBar)
         let food = place("Food", 40.7200, -73.9870)
         var rng = SystemRandomNumberGenerator()
-        let pick = Surprise.pick(from: [bar, food], near: here, category: .bar, using: &rng)
+        let pick = Surprise.pick(from: [bar, food], near: here, category: .cocktailBar, using: &rng)
         XCTAssertEqual(pick.places.map(\.name), ["Bar"])
         XCTAssertEqual(pick.radius, 10_000)
         XCTAssertTrue(Surprise.pick(from: [food], near: here, category: .coffee, using: &rng).places.isEmpty)

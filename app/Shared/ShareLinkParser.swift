@@ -154,6 +154,7 @@ enum ShortLinkResolver {
         let config = URLSessionConfiguration.ephemeral
         config.httpCookieStorage = nil
         config.urlCache = nil
+        config.timeoutIntervalForResource = 15   // whole fetch, not just each quiet gap
         return URLSession(configuration: config, delegate: MapsRedirects(), delegateQueue: nil)
     }()
 

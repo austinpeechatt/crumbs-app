@@ -44,7 +44,11 @@ struct SurpriseSheet: View {
     @State private var pick: Surprise.Pick?
     @State private var rolls = 0
 
-    private var category: PlaceCategory? { PlaceCategory(rawValue: categoryRaw) }
+    /// A saved choice you no longer have on the list (or can't see chips for) means Anything.
+    private var category: PlaceCategory? {
+        guard let c = PlaceCategory(rawValue: categoryRaw), categories.count > 1, categories.contains(c) else { return nil }
+        return c
+    }
 
     /// Only the kinds of place you actually have saved.
     private var categories: [PlaceCategory] {

@@ -54,7 +54,7 @@ final class RichShareTests: XCTestCase {
         let s = PlaceStore(load: false)
         s.replaceAll(Fixtures.places)
         var copy = Fixtures.places[0]; copy.id = UUID()
-        let fresh = Place(name: "Brand New", address: "", latitude: 40.71, longitude: -73.95, category: .bar, status: .want)
+        let fresh = Place(name: "Brand New", address: "", latitude: 40.71, longitude: -73.95, category: .cocktailBar, status: .want)
         XCTAssertEqual(s.addMany([copy, fresh]), 1)
         XCTAssertEqual(s.places.count, Fixtures.places.count + 1)
     }
@@ -301,7 +301,7 @@ final class LooseShareTests: XCTestCase {
         let s = PlaceStore(load: false)
         let rubys = Place(name: "Ruby's", address: "", latitude: 40.72, longitude: -73.99, category: .restaurant, status: .want)
         s.replaceAll([rubys])
-        var share = Place(name: "Ruby's Bar & Grill", address: "", latitude: 40.7201, longitude: -73.9901, category: .bar, status: .been)
+        var share = Place(name: "Ruby's Bar & Grill", address: "", latitude: 40.7201, longitude: -73.9901, category: .cocktailBar, status: .been)
         share.rating = 2
         try Inbox.write(share)
         let r = s.ingestInbox()

@@ -12,11 +12,24 @@ enum WhatsNew {
     /// At most five short lines per build. When you ship a new build, raise
     /// CURRENT_PROJECT_VERSION in project.yml and add that build's lines at the top, e.g.
     ///
-    ///     2: [Item(symbol: "sparkles", text: "Spots now show how far away they are.")],
+    ///     3: [Item(symbol: "sparkles", text: "Spots now show how far away they are.")],
     ///
     /// Anyone updating sees them once on first launch, plus any of their notes your Mac
     /// marked shipped in that build (tools/notes.sh done <id> <build>).
-    static let notes: [Int: [Item]] = [:]
+    static let notes: [Int: [Item]] = [
+        2: [
+            Item(symbol: "location.fill",
+                 text: "Tap Add and the spots right around you show up first. One tap to log where you're standing."),
+            Item(symbol: "wineglass.fill",
+                 text: "New categories: Cocktail bar, Dive bar, Nightclub, Museum and Clothing. Dessert now covers bakeries too."),
+            Item(symbol: "clock.arrow.circlepath",
+                 text: "Version history: tap the version at the bottom of Settings to see every update."),
+            Item(symbol: "exclamationmark.icloud.fill",
+                 text: "The map warns you if your spots aren't backed up, or if backups stop working."),
+            Item(symbol: "list.bullet.rectangle",
+                 text: "Price and date sit at the top when you log a spot. Settings moved top left, filters top right, All / Been / Want above the location arrow."),
+        ],
+    ]
 
     static let lastSeenKey = "whatsNew.lastSeenBuild"
 

@@ -90,6 +90,7 @@ final class AppModel {
             store = PlaceStore()
             let backup = self.backup
             store.onChange = { places in backup.schedule(places) }
+            store.sortLegacyBarsOnLaunch()
             notes = NotesStore()
         }
 
@@ -117,7 +118,7 @@ final class AppModel {
             sheet = .edit(p, isNew: false)
         }
         if args.contains("-CrumbsAdd") { sheet = .add }
-        if args.contains("-CrumbsSettings") { sheet = .settings }
+        if args.contains("-CrumbsSettings") || args.contains("-CrumbsHistory") { sheet = .settings }
         if args.contains("-CrumbsImport") { sheet = .importList }
         if args.contains("-CrumbsWhatsNew") {
             sheet = .whatsNew(WhatsNew.items(since: nil, upTo: WhatsNew.notes.keys.max() ?? 0), notes.notes.filter { $0.shipped != nil })

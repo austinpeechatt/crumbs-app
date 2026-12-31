@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// The logging fields, shared by the in-app log and the share sheet.
-/// Hierarchy: Been / Favorite / Want → rating → notes are the main pieces;
-/// date and price sit in one small row underneath.
+/// Order (build 6): price + date row on top, then Been / Favorite / Want → rating → notes.
 struct LogFields: View {
     @Binding var place: Place
     var notesFocus: FocusState<Bool>.Binding
@@ -12,6 +11,8 @@ struct LogFields: View {
 
     var body: some View {
         VStack(spacing: 14) {
+            DetailsRow(place: $place)
+
             StatusRow(place: $place, chosen: statusChosen, onPick: onPickStatus)
 
             if statusChosen && place.status == .been {
@@ -20,8 +21,6 @@ struct LogFields: View {
             }
 
             NotesCard(text: $place.notes, status: place.status, focus: notesFocus)
-
-            DetailsRow(place: $place)
         }
         .animation(.spring(duration: 0.35), value: place.status)
     }
@@ -165,9 +164,12 @@ struct NotesCard: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.card))
-        .contentShape(Rectangle())
-        .onTapGesture { focus.wrappedValue = true }
+        // Tapping empty card space starts typing. The catcher sits BEHIND the text field,
+        // so double-tap / long-press inside the text still get the system Copy / Select All menu.
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.card)
+                .onTapGesture { focus.wrappedValue = true }
+        }
     }
 }
 

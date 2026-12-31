@@ -16,6 +16,7 @@ It's a native iPhone app (SwiftUI, no third-party libraries). It ships set up fo
 <img src="docs/screenshots/5-wantlist.png" width="200" alt="Want to go list">
 <img src="docs/screenshots/6-surprise.png" width="200" alt="Surprise me">
 <img src="docs/screenshots/7-card.png" width="200" alt="Share card">
+<img src="docs/screenshots/8-nearby.png" width="200" alt="Spots around you when adding">
 </p>
 
 *Screenshots use the built-in sample data, not anyone's real list.*
@@ -24,17 +25,20 @@ Build guide for beginners (no Xcode experience needed): **https://aiwaterside.co
 
 ## What it does
 
-- **Map.** A quiet Apple map with only your pins. Been pins glow brighter the higher you rated them. Optional subway lines.
+- **Map.** A quiet Apple map with only your pins. Been pins glow brighter the higher you rated them. Optional subway lines. Filter by Been / Want, price, category or favorites.
+- **Categories.** Restaurant, cocktail bar, dive bar, nightclub, coffee, dessert (bakeries, sweets, ice cream), museum, clothing, or just a place. Each has its own icon.
 - **Log.** Half stars, a note, three price dots (cheap, medium, pricey), favorite. The date fills itself in.
 - **Journal.** A dated diary of everywhere you've been.
 - **Want to go.** Your list, nearest first, with filters (cheap, favorites).
 - **Add a spot** with the + button, by sharing a place from Google Maps or Apple Maps, or by pasting a link.
+- **"You might be at."** Tap + and the spots right around you show up first, from Apple Maps (no Google key needed). One tap to log where you're standing.
 - **TikTok and Instagram import.** Share a food video to Crumbs. It reads the caption and any tagged place, finds the spots in your city and lets you save them in one tap.
 - **Bulk import.** Screenshots of your saved places (read on the phone) or a Google Takeout file.
 - **Surprise me.** Picks one or two spots from your Want list near where you are.
 - **Share card.** A clean image of your rating to send to friends.
 - **Notes tab.** Jot bugs and ideas; they sync to a folder on your Mac (see `tools/notes.sh`).
-- **iCloud backup** to a folder you pick, with daily copies.
+- **iCloud backup** to a folder you pick, with daily copies. The map warns you if you're not backed up or backups stop working, and an empty list can never overwrite a backup.
+- **What's new and version history.** After each build you ship, the app shows what changed (and which of your notes it fixed). Settings › Version history keeps every build's list.
 - **Google ratings and photos** (optional, needs your own key).
 
 ## Requirements

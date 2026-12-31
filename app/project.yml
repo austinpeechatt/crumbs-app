@@ -6,7 +6,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "2"
     CODE_SIGN_STYLE: Automatic
 # Bundle id, app group, team and display name live in Config/Crumbs.xcconfig.
 configFiles:
@@ -34,7 +34,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         GooglePlacesAPIKey: $(GOOGLE_PLACES_API_KEY)
-        NSLocationWhenInUseUsageDescription: "Crumbs shows where you are on your map so you can find your spots nearby."
+        NSLocationWhenInUseUsageDescription: "Crumbs shows where you are on your map, and suggests the spot you're at when you add one. Only while the app is open."
         LSApplicationQueriesSchemes: [comgooglemaps]
         ITSAppUsesNonExemptEncryption: false   # only standard HTTPS: skips the export question on every TestFlight build
         CFBundleURLTypes:

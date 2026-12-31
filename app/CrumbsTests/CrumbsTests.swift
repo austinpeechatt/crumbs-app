@@ -91,13 +91,25 @@ final class ModelTests: XCTestCase {
 
     func testCategoryMapping() {
         XCTAssertEqual(PlaceCategory.from(appleCategory: "MKPOICategoryCafe"), .coffee)
-        XCTAssertEqual(PlaceCategory.from(appleCategory: "MKPOICategoryNightlife"), .bar)
-        XCTAssertEqual(PlaceCategory.from(appleCategory: "MKPOICategoryMuseum"), .place)
+        XCTAssertEqual(PlaceCategory.from(appleCategory: "MKPOICategoryNightlife"), .cocktailBar)
+        XCTAssertEqual(PlaceCategory.from(appleCategory: "MKPOICategoryMuseum"), .museum)
+        XCTAssertEqual(PlaceCategory.from(appleCategory: "MKPOICategoryBakery"), .dessert)
         XCTAssertEqual(PlaceCategory.from(googleType: "coffee_shop"), .coffee)
-        XCTAssertEqual(PlaceCategory.from(googleType: "cocktail_bar"), .bar)
+        XCTAssertEqual(PlaceCategory.from(googleType: "cocktail_bar"), .cocktailBar)
+        XCTAssertEqual(PlaceCategory.from(googleType: "wine_bar"), .cocktailBar)
+        XCTAssertEqual(PlaceCategory.from(googleType: "pub"), .diveBar)
+        XCTAssertEqual(PlaceCategory.from(googleType: "irish_pub"), .diveBar)
+        XCTAssertEqual(PlaceCategory.from(googleType: "night_club"), .nightclub)
         XCTAssertEqual(PlaceCategory.from(googleType: "ice_cream_shop"), .dessert)
+        XCTAssertEqual(PlaceCategory.from(googleType: "bakery"), .dessert)
+        XCTAssertEqual(PlaceCategory.from(googleType: "candy_store"), .dessert)
+        XCTAssertEqual(PlaceCategory.from(googleType: "museum"), .museum)
+        XCTAssertEqual(PlaceCategory.from(googleType: "clothing_store"), .clothing)
+        XCTAssertEqual(PlaceCategory.from(googleType: "thrift_store"), .clothing)
+        XCTAssertEqual(PlaceCategory.from(googleType: "bar_and_grill"), .restaurant)
+        XCTAssertEqual(PlaceCategory.from(googleType: "sushi_bar"), .restaurant)
         XCTAssertEqual(PlaceCategory.from(googleType: "italian_restaurant"), .restaurant)
-        XCTAssertNil(PlaceCategory.from(googleType: "museum"))
+        XCTAssertNil(PlaceCategory.from(googleType: "gas_station"))
     }
 
     func testAllCategorySymbolsExist() {
@@ -194,7 +206,7 @@ final class StoreTests: XCTestCase {
         let wantSpot = s.want.first!
         var dupBeen = wantSpot
         dupBeen.id = UUID(); dupBeen.status = .been
-        var fresh = Place(name: "Brand New Spot", address: "1 Main St", latitude: 40.7, longitude: -73.9, category: .bar, status: .want)
+        var fresh = Place(name: "Brand New Spot", address: "1 Main St", latitude: 40.7, longitude: -73.9, category: .cocktailBar, status: .want)
         fresh.createdAt = Date()
         var dupWantOfBeen = s.been.first!
         dupWantOfBeen.id = UUID(); dupWantOfBeen.status = .want
@@ -333,7 +345,7 @@ final class BackupTests: XCTestCase {
     }
 
     func places(_ n: Int) -> [Place] {
-        (0..<n).map { Place(name: "Spot \($0)", address: "", latitude: 40.7 + Double($0) * 0.001, longitude: -73.9, category: .bar, status: .want) }
+        (0..<n).map { Place(name: "Spot \($0)", address: "", latitude: 40.7 + Double($0) * 0.001, longitude: -73.9, category: .cocktailBar, status: .want) }
     }
 
     func testPickingAFolderWritesNothingUntilCommitted() async throws {

@@ -44,7 +44,7 @@
 		<string>comgooglemaps</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Crumbs shows where you are on your map so you can find your spots nearby.</string>
+	<string>Crumbs shows where you are on your map, and suggests the spot you're at when you add one. Only while the app is open.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

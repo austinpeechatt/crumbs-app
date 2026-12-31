@@ -76,6 +76,7 @@ enum ReelImport {
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             if !withoutLinks.isEmpty { info.caption = [info.caption, withoutLinks].filter { !$0.isEmpty }.joined(separator: "\n") }
         }
+        info.caption = String(info.caption.prefix(5_000))   // again, after adding the shared text
         return info
     }
 
@@ -86,6 +87,7 @@ enum ReelImport {
         let config = URLSessionConfiguration.ephemeral
         config.httpCookieStorage = nil
         config.urlCache = nil
+        config.timeoutIntervalForResource = 15   // whole fetch, not just each quiet gap
         return URLSession(configuration: config, delegate: SameSiteRedirects(), delegateQueue: nil)
     }()
 

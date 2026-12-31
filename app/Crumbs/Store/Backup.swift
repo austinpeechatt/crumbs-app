@@ -131,6 +131,12 @@ final class Backup {
             heldShrink = nil
             return .unreachable
         }
+        // Never replace a backup with an empty list unless you confirmed it.
+        if !force, places.isEmpty {
+            // Ask only if there was something to lose; a brand-new list just waits.
+            heldShrink = lastCount > 0 ? (lastCount, 0) : nil
+            return .held
+        }
         if !force, lastCount >= 6, places.count * 2 < lastCount {
             if declinedAtCount == places.count { return .held }   // you said "Not now" to this exact state
             heldShrink = (lastCount, places.count)
@@ -304,6 +310,10 @@ final class Backup {
 struct BackupFile: Codable, Sendable {
     var savedAt: Date
     var places: [Place]
+    /// Records in the file that couldn't be read (not saved; shown before a restore).
+    var dropped = 0
+    /// The file has a places list but it couldn't be read at all.
+    var unreadableSpots = false
 
     private enum CodingKeys: String, CodingKey { case savedAt, places }
 
@@ -316,6 +326,12 @@ struct BackupFile: Codable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         savedAt = (try? c.decode(Date.self, forKey: .savedAt)) ?? .distantPast
-        places = (try? c.decode(LossyPlaces.self, forKey: .places))?.places ?? []
+        if let lossy = try? c.decode(LossyPlaces.self, forKey: .places) {
+            places = lossy.places
+            dropped = lossy.dropped
+        } else {
+            places = []
+            unreadableSpots = c.contains(.places)
+        }
     }
 }

@@ -138,6 +138,8 @@ final class PlaceStore {
     /// Returns false if the new list couldn't be saved to disk.
     @discardableResult
     func replaceAll(_ newPlaces: [Place]) -> Bool {
+        var newPlaces = newPlaces
+        Self.sortLegacyBars(&newPlaces)
         places = newPlaces
         readOnly = false
         loadProblem = nil
@@ -161,13 +163,23 @@ final class PlaceStore {
         return file
     }
 
-    /// Merge a backup into this phone: same id → keep the newer edit; same spot under a
-    /// different id → keep the newer edit; anything new is added. Nothing is removed.
+    /// Merge a backup into this phone: same id → keep the newer edit; same spot (same Google
+    /// listing, or same name within ~60 m) under a different id → keep the newer edit;
+    /// anything new is added. Nothing is removed. A local copy is kept first.
+    /// `saved` is false if the result couldn't be written (the phone is left unchanged).
     @discardableResult
-    func merge(_ incoming: [Place]) -> (added: Int, updated: Int) {
+    func merge(_ incoming: [Place]) -> (added: Int, updated: Int, saved: Bool) {
+        var incoming = incoming
+        Self.sortLegacyBars(&incoming)
+        saveLocalCopy(reason: "combine")
+        let before = places, wasReadOnly = readOnly, problem = loadProblem
         var added = 0, updated = 0
         for item in incoming {
-            if let i = places.firstIndex(where: { $0.id == item.id || $0.isSameSpot(name: item.name, latitude: item.latitude, longitude: item.longitude) }) {
+            if let i = places.firstIndex(where: {
+                $0.id == item.id
+                    || ($0.isSameSpot(name: item.name, latitude: item.latitude, longitude: item.longitude)
+                        && isSamePlaceForMerge($0, item))
+            }) {
                 if item.updatedAt > places[i].updatedAt {
                     let keepID = places[i].id
                     places[i] = item
@@ -181,8 +193,11 @@ final class PlaceStore {
         }
         readOnly = false
         loadProblem = nil
-        save()
-        return (added, updated)
+        guard save() else {
+            places = before; readOnly = wasReadOnly; loadProblem = problem
+            return (0, 0, false)
+        }
+        return (added, updated, true)
     }
 
     /// Keep going with what was readable (the unreadable original is already set aside).
@@ -254,6 +269,38 @@ final class PlaceStore {
         return result
     }
 
+    /// "Bar" is now Cocktail bar or Dive bar. Spots saved as plain "bar" by older builds load
+    /// as cocktail bars. If you had dives saved that way, list their names here and they'll be
+    /// moved to Dive bar automatically (on launch, restore and combine). A bar you've already
+    /// re-categorized yourself is never touched.
+    static let knownDiveBars: [String] = []
+
+    @discardableResult
+    static func sortLegacyBars(_ list: inout [Place], dives diveNames: [String] = knownDiveBars) -> Int {
+        let dives = Set(diveNames.map(Place.normalize))
+        var changed = 0
+        for i in list.indices where list[i].legacyBar {
+            if dives.contains(Place.normalize(list[i].name)) {
+                list[i].category = .diveBar   // also clears legacyBar
+                changed += 1
+            } else {
+                list[i].legacyBar = false     // stays a cocktail bar
+            }
+        }
+        return changed
+    }
+
+    /// At launch: sort old bars in places.json and save. Skipped while read-only.
+    func sortLegacyBarsOnLaunch() {
+        guard !readOnly, places.contains(where: \.legacyBar) else { return }
+        var copy = places
+        if Self.sortLegacyBars(&copy) > 0 {
+            mutate { places = copy }
+        } else {
+            places = copy   // only markers cleared; nothing to write
+        }
+    }
+
     // MARK: Persistence
 
     func load() {
@@ -280,6 +327,11 @@ final class PlaceStore {
         let aside = url.deletingLastPathComponent()
             .appendingPathComponent("places-unreadable-\(Int(Date().timeIntervalSince1970)).json")
         try? FileManager.default.copyItem(at: url, to: aside)
+        // Recovery re-runs on every launch until you choose: keep only the newest few copies.
+        let copies = ((try? FileManager.default.contentsOfDirectory(at: url.deletingLastPathComponent(), includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix("places-unreadable-") }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+        for f in copies.dropFirst(3) { try? FileManager.default.removeItem(at: f) }
     }
 
     @discardableResult

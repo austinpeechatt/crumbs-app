@@ -13,11 +13,44 @@ struct AddSheet: View {
     @State private var resolving: String?
     @State private var failed: String?
     @FocusState private var focused: Bool
+    @State private var nearby: [Nearby.Spot] = []
+    @State private var lookedNearby = false
 
     var body: some View {
         NavigationStack {
             List {
                 if completer.query.isEmpty {
+                    if !nearby.isEmpty {
+                        Section {
+                            ForEach(nearby) { spot in
+                                Button {
+                                    open(PlaceLookup.place(from: spot.item, status: .been))
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: spot.category.symbol)
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundStyle(.white)
+                                            .frame(width: 30, height: 30)
+                                            .background(Circle().fill(Theme.tomato))
+                                            .accessibilityHidden(true)
+                                        Text(spot.name).font(.body.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
+                                        Spacer()
+                                        if let have = store.existing(matching: PlaceLookup.place(from: spot.item)) {
+                                            Image(systemName: have.status == .been ? "checkmark.circle.fill" : "bookmark.fill")
+                                                .foregroundStyle(Theme.pinColor(have))
+                                                .accessibilityLabel(have.status == .been ? "Already been" : "On your list")
+                                        }
+                                        Text(Nearby.label(spot.distance))
+                                            .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                    }
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        } header: {
+                            Text("You might be at")
+                        }
+                    }
                     Section {
                         HStack {
                             PasteButton(payloadType: String.self) { strings in
@@ -100,6 +133,15 @@ struct AddSheet: View {
             .onAppear {
                 completer.bias(to: location.location)
                 focused = true
+            }
+            // Each new location fix while Add is open is checked; the first fresh, precise one
+            // looks up what's right around you (once). Old or fuzzy fixes just wait for the next.
+            .task(id: location.location?.timestamp) {
+                guard !lookedNearby, let here = location.location, Nearby.usable(here) else { return }
+                lookedNearby = true
+                let found = await Nearby.find(around: here)
+                if Task.isCancelled { lookedNearby = false; return }
+                nearby = found
             }
         }
     }

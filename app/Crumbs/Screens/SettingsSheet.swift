@@ -19,6 +19,12 @@ struct SettingsSheet: View {
     @State private var showHistory = false
     @State private var historyPick: BackupFile?
     @State private var message: String?
+    /// Debug screenshots can open straight to the history page.
+    #if DEBUG
+    @State private var showVersions = ProcessInfo.processInfo.arguments.contains("-CrumbsHistory")
+    #else
+    @State private var showVersions = false
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -50,10 +56,26 @@ struct SettingsSheet: View {
                 Section {
                     LabeledContent("Google ratings", value: GooglePlaces.isConfigured ? "On" : "No key yet")
                     LabeledContent("Spots", value: "\(store.places.count) (\(store.been.count) been · \(store.want.count) want)")
-                } footer: {
-                    Text("Crumbs \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
+                }
+
+                // Bottom of Settings: tap the version to see every build's updates.
+                Section {
+                    Button { showVersions = true } label: {
+                        HStack {
+                            Label("Version history", systemImage: "clock.arrow.circlepath")
+                            Spacer()
+                            Text("\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (build \(WhatsNew.currentBuild))")
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
+            .navigationDestination(isPresented: $showVersions) { VersionHistoryView() }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -84,7 +106,7 @@ struct SettingsSheet: View {
                 Button("Cancel", role: .cancel) { restoreCandidate = nil }
             } message: {
                 if let file = restoreCandidate {
-                    Text("\(file.places.count) spots from \(file.savedAt.formatted(date: .abbreviated, time: .shortened)). This replaces the \(store.places.count) on this phone. Your current backup is saved to History first.")
+                    Text("\(file.places.count) spots from \(file.savedAt.formatted(date: .abbreviated, time: .shortened)).\(file.dropped > 0 ? " \(file.dropped) spot\(file.dropped == 1 ? "" : "s") in this copy couldn't be read and won't come back." : "") This replaces the \(store.places.count) on this phone. Your current backup is saved to History first.")
                 }
             }
             .sheet(isPresented: $showHistory, onDismiss: {
@@ -189,10 +211,18 @@ struct SettingsSheet: View {
         case .found(let file) where !file.places.isEmpty:
             pendingFolder = folder
             pendingBackup = file          // ask: combine / use / replace
+        case .found(let file) where file.unreadableSpots:
+            // Something is there but its spots can't be read: never write over it.
+            message = "That folder has a Crumbs backup this phone can't read. Pick a different folder, or open it on your Mac first."
         case .found, .missing:
             backup.commit(folder, knownCount: 0)
-            report(await backup.write(store.places))
-            if backup.lastError == nil { message = "Backup is on." }
+            if store.places.isEmpty {
+                // Nothing to save yet; the first spot you add writes the first backup.
+                message = "Backup is on. It starts with your first spot."
+            } else {
+                report(await backup.write(store.places))
+                if backup.lastError == nil { message = "Backup is on." }
+            }
         case .unreadable:
             message = "Couldn't read that folder from iCloud. Check your connection and try again."
         }
@@ -202,6 +232,11 @@ struct SettingsSheet: View {
         backup.commit(folder, knownCount: file.places.count)
         await backup.preserveCurrent(reason: "combine")
         let r = store.merge(file.places)
+        guard r.saved else {
+            message = "Couldn't save the combined list on this phone. Nothing changed. Try again."
+            pendingBackup = nil; pendingFolder = nil
+            return
+        }
         report(await backup.write(store.places, force: true))
         message = "Combined: \(r.added) added from the backup, \(r.updated) updated."
         pendingBackup = nil; pendingFolder = nil

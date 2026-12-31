@@ -159,7 +159,6 @@ enum Enricher {
             } catch let error as NSError where error.domain == "GooglePlaces" && [401, 403].contains(error.code) {
                 // Key problem (restriction, billing): stop everything until next launch.
                 blocked = true
-                print("Google lookups stopped: \(error.localizedDescription)")
             } catch let error as NSError where error.domain == "GooglePlaces" && Outcome.of(status: error.code) == .pause {
                 // Daily quota hit or Google is down: try again next launch, no strike.
                 blocked = true
