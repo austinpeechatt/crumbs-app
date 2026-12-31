@@ -1,0 +1,99 @@
+name: Crumbs
+options:
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+# Bundle id, app group, team and display name live in Config/Crumbs.xcconfig.
+configFiles:
+  Debug: Config/Crumbs.xcconfig
+  Release: Config/Crumbs.xcconfig
+targets:
+  Crumbs:
+    type: application
+    platform: iOS
+    sources:
+      - Crumbs
+      - Shared
+    dependencies:
+      - target: CrumbsShare
+    entitlements:
+      path: Crumbs/Crumbs.entitlements
+      properties:
+        com.apple.security.application-groups: [$(CRUMBS_APP_GROUP)]
+    info:
+      path: Crumbs/Info.plist
+      properties:
+        CFBundleDisplayName: $(CRUMBS_DISPLAY_NAME)
+        CrumbsAppBundleID: $(CRUMBS_BUNDLE_ID)
+        CrumbsAppGroup: $(CRUMBS_APP_GROUP)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        GooglePlacesAPIKey: $(GOOGLE_PLACES_API_KEY)
+        NSLocationWhenInUseUsageDescription: "Crumbs shows where you are on your map so you can find your spots nearby."
+        LSApplicationQueriesSchemes: [comgooglemaps]
+        ITSAppUsesNonExemptEncryption: false   # only standard HTTPS: skips the export question on every TestFlight build
+        CFBundleURLTypes:
+          - CFBundleURLName: $(CRUMBS_BUNDLE_ID)
+            CFBundleURLSchemes: [crumbs]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(CRUMBS_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  # Share sheet: send a place from Google Maps / Apple Maps straight into Crumbs.
+  CrumbsShare:
+    type: app-extension
+    platform: iOS
+    sources: [CrumbsShare, Shared]
+    entitlements:
+      path: CrumbsShare/CrumbsShare.entitlements
+      properties:
+        com.apple.security.application-groups: [$(CRUMBS_APP_GROUP)]
+    info:
+      path: CrumbsShare/Info.plist
+      properties:
+        CFBundleDisplayName: $(CRUMBS_DISPLAY_NAME)
+        CrumbsAppBundleID: $(CRUMBS_BUNDLE_ID)
+        CrumbsAppGroup: $(CRUMBS_APP_GROUP)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(CRUMBS_BUNDLE_ID).share
+        TARGETED_DEVICE_FAMILY: "1"
+
+  CrumbsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [CrumbsTests]
+    dependencies:
+      - target: Crumbs
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Crumbs.app/Crumbs
+
+schemes:
+  Crumbs:
+    build:
+      targets:
+        Crumbs: all
+    test:
+      targets: [CrumbsTests]

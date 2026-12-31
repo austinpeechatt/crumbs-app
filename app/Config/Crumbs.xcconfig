@@ -1,0 +1,22 @@
+// Crumbs: the ONE place to make the app yours.
+//
+// Change these three lines, then run `xcodegen generate` again.
+// Everything else (both targets, entitlements, Info.plist, the Google key header,
+// the shared storage folder and the helper scripts) reads from here.
+
+// A reverse-DNS id nobody else has used. Your name works: com.yourname.crumbs
+CRUMBS_BUNDLE_ID = com.example.crumbs
+
+// The shared folder the app and its share sheet both use. Keep the "group." prefix.
+CRUMBS_APP_GROUP = group.$(CRUMBS_BUNDLE_ID)
+
+// Your Apple team ID: Xcode > Settings > Accounts > your Apple ID > Team.
+// Leave it empty and pick the team once in Xcode (Signing & Capabilities) instead.
+DEVELOPMENT_TEAM =
+
+// The name under the icon on your Home Screen.
+CRUMBS_DISPLAY_NAME = Crumbs
+
+// Optional Google key (ratings and photos). The app runs fine without it.
+// Copy Secrets.example.xcconfig to Secrets.xcconfig and put the key there. Never commit it.
+#include? "Secrets.xcconfig"

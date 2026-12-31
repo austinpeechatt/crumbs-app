@@ -1,0 +1,139 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <clipPath id="sq"><rect width="1024" height="1024" rx="228"/></clipPath>
+  <g id="grid">
+   <g transform="rotate(-29 512 512)">
+    <g stroke-width="5">
+     <line x1="-400" y1="-400" x2="-400" y2="1500"/><line x1="-180" y1="-400" x2="-180" y2="1500"/>
+     <line x1="40" y1="-400" x2="40" y2="1500"/><line x1="260" y1="-400" x2="260" y2="1500"/>
+     <line x1="480" y1="-400" x2="480" y2="1500"/><line x1="700" y1="-400" x2="700" y2="1500"/>
+     <line x1="920" y1="-400" x2="920" y2="1500"/><line x1="1140" y1="-400" x2="1140" y2="1500"/>
+     <line x1="1360" y1="-400" x2="1360" y2="1500"/>
+    </g>
+    <g stroke-width="3">
+     <line x1="-500" y1="-300" x2="1500" y2="-300"/><line x1="-500" y1="-220" x2="1500" y2="-220"/>
+     <line x1="-500" y1="-140" x2="1500" y2="-140"/><line x1="-500" y1="-60" x2="1500" y2="-60"/>
+     <line x1="-500" y1="20" x2="1500" y2="20"/><line x1="-500" y1="100" x2="1500" y2="100"/>
+     <line x1="-500" y1="180" x2="1500" y2="180"/><line x1="-500" y1="260" x2="1500" y2="260"/>
+     <line x1="-500" y1="340" x2="1500" y2="340"/><line x1="-500" y1="420" x2="1500" y2="420"/>
+     <line x1="-500" y1="500" x2="1500" y2="500"/><line x1="-500" y1="580" x2="1500" y2="580"/>
+     <line x1="-500" y1="660" x2="1500" y2="660"/><line x1="-500" y1="740" x2="1500" y2="740"/>
+     <line x1="-500" y1="820" x2="1500" y2="820"/><line x1="-500" y1="900" x2="1500" y2="900"/>
+     <line x1="-500" y1="980" x2="1500" y2="980"/><line x1="-500" y1="1060" x2="1500" y2="1060"/>
+     <line x1="-500" y1="1140" x2="1500" y2="1140"/><line x1="-500" y1="1220" x2="1500" y2="1220"/>
+     <line x1="-500" y1="1300" x2="1500" y2="1300"/>
+    </g>
+   </g>
+   <line x1="180" y1="-40" x2="760" y2="1080" stroke-width="9"/>
+  </g>
+  <!-- subway routes; yellow (sw4) moved right so it clears the crumbs -->
+  <path id="sw1" d="M-60,250 C260,250 420,520 1090,560"/>
+  <path id="sw2" d="M250,-60 C250,320 120,640 160,1090"/>
+  <path id="sw3" d="M-60,880 C320,800 640,900 1090,740"/>
+  <path id="sw4" d="M945,-60 C905,300 985,640 925,1090"/>
+  <path id="pin" d="M0,165 C-28,120 -100,70 -100,0 A100 100 0 1 1 100,0 C100,70 28,120 0,165 Z"/>
+  <mask id="bite" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400">
+   <rect x="-200" y="-200" width="400" height="400" fill="#fff"/>
+   <circle cx="92" cy="-78" r="36" fill="#000"/><circle cx="58" cy="-108" r="30" fill="#000"/>
+   <circle cx="112" cy="-34" r="28" fill="#000"/>
+  </mask>
+  <path id="cr1" d="M-12,-9 L6,-13 L14,-2 L9,11 L-8,12 L-15,2 Z"/>
+  <path id="cr2" d="M-9,-11 L10,-8 L13,6 L1,13 L-12,7 Z"/>
+  <g id="crumbs">
+   <use href="#cr1" transform="translate(770 300) scale(1.8) rotate(15)"/>
+   <use href="#cr2" transform="translate(830 400) scale(1.4) rotate(-25)"/>
+   <use href="#cr1" transform="translate(760 470) scale(1.1) rotate(50)"/>
+  </g>
+  <g id="stations" stroke-width="8">
+   <circle cx="196" cy="828" r="17"/><circle cx="936" cy="770" r="17"/>
+  </g>
+
+  <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232A38"/><stop offset="1" stop-color="#0C0F15"/></linearGradient>
+  <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2C52"/><stop offset="1" stop-color="#0A1226"/></linearGradient>
+  <linearGradient id="redgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE5D40"/><stop offset="1" stop-color="#C73A24"/></linearGradient>
+  <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+   <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000" flood-opacity=".55"/>
+  </filter>
+  <filter id="shadowR" x="-50%" y="-50%" width="200%" height="200%">
+   <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#5a1408" flood-opacity=".45"/>
+  </filter>
+
+  <!-- shared foreground: lifted pin + ground shadow + crumbs -->
+  <g id="fg">
+   <ellipse cx="500" cy="790" rx="70" ry="16" fill="#000" opacity=".45"/>
+   <g transform="translate(500 420) scale(2.1)" filter="url(#shadow)"><use href="#pin" fill="#FBF6EE" mask="url(#bite)"/><circle r="34" fill="#E0482F"/></g>
+   <g filter="url(#shadow)"><use href="#crumbs" fill="#FBF6EE"/></g>
+  </g>
+
+  <!-- A: Midnight Depth, full-color lines -->
+  <g id="vA"><g clip-path="url(#sq)">
+   <rect width="1024" height="1024" fill="url(#mid)"/>
+   <use href="#grid" stroke="#2A3242" stroke-opacity=".7" fill="none"/>
+   <g fill="none" stroke-width="24" stroke-linecap="round">
+    <use href="#sw1" stroke="#E98A3A"/><use href="#sw2" stroke="#3FA35B"/>
+    <use href="#sw3" stroke="#4A7BD8"/><use href="#sw4" stroke="#E9C23F"/>
+   </g>
+   <use href="#stations" fill="#FBF6EE" stroke="#151a24"/>
+   <use href="#fg"/>
+  </g></g>
+
+  <!-- B: Midnight Depth, softer lines (pin stays the hero) -->
+  <g id="vB"><g clip-path="url(#sq)">
+   <rect width="1024" height="1024" fill="url(#mid)"/>
+   <use href="#grid" stroke="#2A3242" stroke-opacity=".7" fill="none"/>
+   <g fill="none" stroke-width="18" stroke-linecap="round" opacity=".55">
+    <use href="#sw1" stroke="#E98A3A"/><use href="#sw2" stroke="#3FA35B"/>
+    <use href="#sw3" stroke="#4A7BD8"/><use href="#sw4" stroke="#E9C23F"/>
+   </g>
+   <use href="#fg"/>
+  </g></g>
+
+  <!-- C: Navy Depth -->
+  <g id="vC"><g clip-path="url(#sq)">
+   <rect width="1024" height="1024" fill="url(#navy)"/>
+   <use href="#grid" stroke="#2B3B66" stroke-opacity=".7" fill="none"/>
+   <g fill="none" stroke-width="24" stroke-linecap="round">
+    <use href="#sw1" stroke="#E98A3A"/><use href="#sw2" stroke="#3FA35B"/>
+    <use href="#sw3" stroke="#E0482F"/><use href="#sw4" stroke="#E9C23F"/>
+   </g>
+   <use href="#stations" fill="#FBF6EE" stroke="#0f1a36"/>
+   <use href="#fg"/>
+  </g></g>
+
+  <!-- D: Midnight Depth, red pin (pin + crumbs in tomato, cream center) -->
+  <g id="vD"><g clip-path="url(#sq)">
+   <rect width="1024" height="1024" fill="url(#mid)"/>
+   <use href="#grid" stroke="#2A3242" stroke-opacity=".7" fill="none"/>
+   <g fill="none" stroke-width="24" stroke-linecap="round">
+    <use href="#sw1" stroke="#E98A3A"/><use href="#sw2" stroke="#3FA35B"/>
+    <use href="#sw3" stroke="#4A7BD8"/><use href="#sw4" stroke="#E9C23F"/>
+   </g>
+   <use href="#stations" fill="#FBF6EE" stroke="#151a24"/>
+   <ellipse cx="500" cy="790" rx="70" ry="16" fill="#000" opacity=".45"/>
+   <g transform="translate(500 420) scale(2.1)" filter="url(#shadow)"><use href="#pin" fill="#E8503A" mask="url(#bite)"/><circle r="34" fill="#FBF6EE"/></g>
+   <g filter="url(#shadow)"><use href="#crumbs" fill="#E8503A"/></g>
+  </g></g>
+
+  <!-- 6 Depth (light partner, for reference) -->
+  <g id="v6"><g clip-path="url(#sq)">
+   <rect width="1024" height="1024" fill="url(#redgrad)"/>
+   <use href="#grid" stroke="#F06C52" stroke-opacity=".55" fill="none"/>
+   <g fill="none" stroke="#B5301B" stroke-opacity=".6" stroke-width="22" stroke-linecap="round"><use href="#sw1"/><use href="#sw4"/></g>
+   <ellipse cx="500" cy="790" rx="70" ry="16" fill="#7a1d0e" opacity=".35"/>
+   <g transform="translate(500 420) scale(2.1)" filter="url(#shadowR)"><use href="#pin" fill="#FBF6EE" mask="url(#bite)"/><circle r="34" fill="#D9442B"/></g>
+   <g filter="url(#shadowR)"><use href="#crumbs" fill="#FBF6EE"/></g>
+  </g></g>
+ 
+<g id="final">
+ <rect width="1024" height="1024" fill="url(#mid)"/>
+ <use href="#grid" stroke="#2A3242" stroke-opacity=".7" fill="none"/>
+ <g fill="none" stroke-width="24" stroke-linecap="round">
+  <use href="#sw2" stroke="#3FA35B"/><use href="#sw3" stroke="#4A7BD8"/>
+ </g>
+ <circle cx="196" cy="828" r="17" fill="#FBF6EE" stroke="#151a24" stroke-width="8"/>
+ <ellipse cx="500" cy="790" rx="70" ry="16" fill="#000" opacity=".45"/>
+ <g transform="translate(500 420) scale(2.1)" filter="url(#shadow)"><use href="#pin" fill="#E8503A" mask="url(#bite)"/><circle r="34" fill="#FBF6EE"/></g>
+ <g filter="url(#shadow)"><use href="#crumbs" fill="#E8503A"/></g>
+</g></defs>
+<use href="#final"/></svg></body></html>

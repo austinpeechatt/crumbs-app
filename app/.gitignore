@@ -1,0 +1,6 @@
+Config/Secrets.xcconfig
+build/
+*.xcodeproj/
+.DS_Store
+xcuserdata/
+Crumbs/Resources/subway.json
